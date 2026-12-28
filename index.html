@@ -103,6 +103,7 @@ details .cartao{margin-top:8px}
 #status{margin:0;color:var(--suave);font-size:14px;text-align:center}
 .acoes{display:flex;flex-wrap:wrap;gap:10px}
 .acoes button{flex:1 1 150px}
+.apagar{background:transparent;border:0;color:var(--suave);font-weight:600;font-size:14px;padding:8px;align-self:center}
 #manual{display:none;flex-direction:column;gap:8px}
 #manual.aberto{display:flex}
 #manualTexto{font-size:13px;overflow-wrap:anywhere}
@@ -127,6 +128,7 @@ details .cartao{margin-top:8px}
       <button id="btnSortear" type="button" disabled>Sortear</button>
       <button id="btnCancelar" type="button" class="leve" hidden>Cancelar</button>
     </div>
+    <button id="btnApagar" type="button" class="apagar" hidden>Apagar lista e sorteio</button>
     <div id="manual">
       <p id="manualAviso"></p>
       <textarea id="manualTexto" rows="6" readonly></textarea>
@@ -142,7 +144,7 @@ details .cartao{margin-top:8px}
   var A32 = 'ABCDEFGHIJKLMNOPQRSTUVWXYZ234567';
   var $ = function(id){ return document.getElementById(id); };
   var state = { pessoas: [], valor: '', link: '', codigos: {}, copiados: {} };
-  var confirmando = false;
+  var confirmando = false, apagando = false;
   var calmo = window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches;
 
   // ---------- céu e fogos ----------
@@ -320,6 +322,8 @@ details .cartao{margin-top:8px}
       li.appendChild(b); ul.appendChild(li);
     });
     var total = state.pessoas.length, bs = $('btnSortear'), st = $('status');
+    $('btnApagar').hidden = total === 0;
+    $('btnApagar').textContent = apagando ? 'Confirmar: apagar tudo' : 'Apagar lista e sorteio';
     bs.disabled = total < 3;
     $('btnCancelar').hidden = !confirmando;
     if (confirmando){
@@ -369,6 +373,13 @@ details .cartao{margin-top:8px}
     if (sorteado() && !confirmando){ confirmando = true; desenhar(); return; }
     confirmando = false; sortear(); salvar(); desenhar();
     $('manual').classList.remove('aberto');
+  });
+  $('btnApagar').addEventListener('click', function(){
+    if (!apagando){ apagando = true; desenhar(); return; }
+    apagando = false; confirmando = false;
+    state = { pessoas: [], valor: '', link: '', codigos: {}, copiados: {} };
+    $('valor').value = ''; $('manual').classList.remove('aberto');
+    salvar(); desenhar();
   });
   $('btnCancelar').addEventListener('click', function(){ confirmando = false; desenhar(); });
 
