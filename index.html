@@ -1,0 +1,350 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Amigo secreto da família Oliveira</title>
+<meta name="claude:search" content="Página de sorteio de amigo secreto (amigo oculto, secret santa) para grupos que estão longe. O organizador monta a lista com nomes e sugestões de presente, sorteia e copia uma mensagem com código secreto para cada pessoa. Cada participante cola o código e descobre quem tirou. Visual claro em branco, azul-mar e dourado, tema de réveillon.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:opsz,wght@12..96,600;12..96,800&family=Figtree:wght@400;500;700&display=swap" rel="stylesheet">
+<style>
+:root{ /* réveillon na praia: branco, mar e dourado. Uma coluna estreita, dois blocos empilhados. */
+  --fundo:#f3f7f9; --papel:#ffffff; --tinta:#10283a; --suave:#557085; --linha:#d5e0e7;
+  --mar:#0f6d86; --mar-tinta:#ffffff; --ouro:#b8860b; --ouro-fundo:#fbf3dc; --erro:#b3261e; --ok:#1c7a4b;
+  --display:"Bricolage Grotesque","Trebuchet MS",sans-serif; --corpo:"Figtree",system-ui,sans-serif;
+}
+@media (prefers-color-scheme:dark){:root:not([data-theme="light"]){color-scheme:dark;
+  --fundo:#0b1a26; --papel:#12283a; --tinta:#eaf2f6; --suave:#9db4c3; --linha:#27445a;
+  --mar:#5cc4dc; --mar-tinta:#06202b; --ouro:#e6bf55; --ouro-fundo:#2c2710; --erro:#ff8a80; --ok:#6fd6a0;}}
+:root[data-theme="dark"]{color-scheme:dark;
+  --fundo:#0b1a26; --papel:#12283a; --tinta:#eaf2f6; --suave:#9db4c3; --linha:#27445a;
+  --mar:#5cc4dc; --mar-tinta:#06202b; --ouro:#e6bf55; --ouro-fundo:#2c2710; --erro:#ff8a80; --ok:#6fd6a0;}
+*{box-sizing:border-box}
+body{margin:0;background:var(--fundo);color:var(--tinta);font:400 16px/1.5 var(--corpo)}
+main{max-width:560px;margin:0 auto;padding:24px 16px 56px;display:flex;flex-direction:column;gap:20px}
+h1,h2{font-family:var(--display);text-wrap:balance;margin:0;line-height:1.1}
+.cartao{background:var(--papel);border:1px solid var(--linha);border-radius:14px;padding:18px;display:flex;flex-direction:column;gap:14px}
+label{font-weight:700;font-size:14px;display:flex;flex-direction:column;gap:6px}
+input,textarea{font:inherit;color:var(--tinta);background:var(--fundo);border:1px solid var(--linha);border-radius:10px;padding:11px 12px;width:100%}
+button{font:700 16px var(--corpo);border-radius:10px;border:1px solid var(--mar);background:var(--mar);color:var(--mar-tinta);padding:12px 16px;cursor:pointer}
+button.leve{background:transparent;color:var(--mar)} button:disabled{opacity:.45;cursor:not-allowed}
+:focus-visible{outline:3px solid var(--ouro);outline-offset:2px}
+.nota{color:var(--suave);font-size:14px;margin:0} .erro{color:var(--erro);font-size:14px;margin:0;font-weight:700}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+</style>
+</head>
+<body>
+<main>
+
+<style>
+header p{margin:8px 0 0;color:var(--suave)}
+header h1{font-size:clamp(34px,10vw,48px);font-weight:800}
+header h1 span{color:var(--ouro)}
+</style>
+<header>
+  <h1>Amigo secreto <span>da família Oliveira</span></h1>
+  <p>Sorteio à distância. A troca de presentes fica para a virada do ano.</p>
+</header>
+
+<style>
+#resultado{border-radius:12px;background:var(--ouro-fundo);border:1px solid var(--ouro);padding:18px;display:none;flex-direction:column;gap:6px}
+#resultado.aberto{display:flex;animation:surge .5s ease-out}
+@keyframes surge{from{transform:translateY(8px);opacity:.3}to{transform:none;opacity:1}}
+#resQuem{margin:0;color:var(--suave)}
+#resNome{font:800 clamp(32px,11vw,46px)/1.05 var(--display);margin:0;overflow-wrap:anywhere}
+#resSug,#resValor{margin:0}
+#resSug b,#resValor b{font-weight:700}
+</style>
+<section class="cartao" aria-labelledby="tRevelar">
+  <h2 id="tRevelar">Descubra quem você tirou</h2>
+  <label for="codigo">Cole aqui a mensagem que você recebeu
+    <textarea id="codigo" rows="3" placeholder="Cole a mensagem inteira com o código" autocomplete="off" spellcheck="false"></textarea>
+  </label>
+  <button id="btnRevelar" type="button">Revelar meu amigo secreto</button>
+  <p class="erro" id="erroRevelar" role="alert" hidden></p>
+  <div id="resultado" aria-live="polite">
+    <p id="resQuem"></p>
+    <p id="resNome"></p>
+    <p id="resSug"></p>
+    <p id="resValor"></p>
+    <p class="nota">Não conte para ninguém até a virada.</p>
+  </div>
+</section>
+
+<style>
+.passo{font:600 13px var(--corpo);letter-spacing:.06em;text-transform:uppercase;color:var(--ouro);margin:0}
+.dupla{display:flex;flex-direction:column;gap:12px}
+#lista{list-style:none;margin:0;padding:0;display:flex;flex-direction:column;gap:8px}
+#lista li{display:flex;gap:10px;align-items:center;border:1px solid var(--linha);border-radius:10px;padding:10px 12px}
+#lista .quem{flex:1;min-width:0}
+#lista .nome{font-weight:700;overflow-wrap:anywhere}
+#lista .sug{color:var(--suave);font-size:14px;overflow-wrap:anywhere}
+#lista button{padding:8px 12px;font-size:14px;flex:none}
+#lista button.feito{background:transparent;color:var(--ok);border-color:var(--ok)}
+#lista button.tirar{background:transparent;color:var(--suave);border-color:var(--linha)}
+#vazio{border:1px dashed var(--linha);border-radius:10px;padding:14px;color:var(--suave);font-size:14px;margin:0}
+.acoes{display:flex;flex-wrap:wrap;gap:10px}
+.acoes button{flex:1 1 180px}
+#manual{display:none;flex-direction:column;gap:8px}
+#manual.aberto{display:flex}
+#manualTexto{font-size:13px;overflow-wrap:anywhere}
+hr{border:0;border-top:1px solid var(--linha);margin:2px 0;width:100%}
+</style>
+<section class="cartao" aria-labelledby="tOrganizar">
+  <h2 id="tOrganizar">Organizar o sorteio</h2>
+  <p class="nota">Só quem organiza usa esta parte. A lista fica salva neste aparelho.</p>
+
+  <p class="passo">1. Quem participa</p>
+  <form id="formAdd" class="dupla" novalidate>
+    <label for="novoNome">Nome
+      <input id="novoNome" type="text" maxlength="40" autocomplete="off" placeholder="Ex.: Tia Lúcia">
+    </label>
+    <label for="novaSug">Sugestão de presente (opcional)
+      <input id="novaSug" type="text" maxlength="90" autocomplete="off" placeholder="Ex.: livro, chocolate, camiseta M">
+    </label>
+    <button type="submit" class="leve">Adicionar à lista</button>
+    <p class="erro" id="erroAdd" role="alert" hidden></p>
+  </form>
+  <p id="vazio">Ninguém na lista ainda. Adicione pelo menos 3 pessoas, com você.</p>
+  <ul id="lista"></ul>
+
+  <hr>
+  <p class="passo">2. Detalhes</p>
+  <div class="dupla">
+    <label for="valor">Valor sugerido do presente (opcional)
+      <input id="valor" type="text" maxlength="30" autocomplete="off" placeholder="Ex.: R$ 50">
+    </label>
+    <label for="link">Link desta página (vai junto na mensagem)
+      <input id="link" type="url" maxlength="300" autocomplete="off" placeholder="Cole o link de compartilhar">
+    </label>
+  </div>
+
+  <hr>
+  <p class="passo">3. Sortear e enviar</p>
+  <p class="nota" id="status">Adicione pelo menos 3 pessoas para sortear.</p>
+  <div class="acoes">
+    <button id="btnSortear" type="button" disabled>Sortear</button>
+    <button id="btnCancelar" type="button" class="leve" hidden>Cancelar</button>
+  </div>
+  <div id="manual">
+    <p class="nota" id="manualAviso"></p>
+    <textarea id="manualTexto" rows="6" readonly></textarea>
+  </div>
+  <p class="nota">Depois do sorteio, toque em “Copiar mensagem” ao lado de cada nome e cole na conversa particular da pessoa. O código não mostra o nome sorteado, então você também não fica sabendo.</p>
+</section>
+
+</main>
+<script>
+(function(){
+  var CHAVE = 'amigo-secreto-virada-v1';
+  var SEG = 'virada2027';
+  var A32 = 'ABCDEFGHIJKLMNOPQRSTUVWXYZ234567';
+  var $ = function(id){ return document.getElementById(id); };
+  var state = { pessoas: [], valor: '', link: '', codigos: {}, copiados: {} };
+  var confirmando = false;
+
+  // ---------- código secreto ----------
+  function xor(bytes){
+    var out = new Uint8Array(bytes.length);
+    for (var i = 0; i < bytes.length; i++) out[i] = bytes[i] ^ SEG.charCodeAt(i % SEG.length) ^ ((i * 31) & 255);
+    return out;
+  }
+  function b32enc(bytes){
+    var bits = 0, val = 0, s = '';
+    for (var i = 0; i < bytes.length; i++){
+      val = (val << 8) | bytes[i]; bits += 8;
+      while (bits >= 5){ s += A32[(val >>> (bits - 5)) & 31]; bits -= 5; }
+    }
+    if (bits > 0) s += A32[(val << (5 - bits)) & 31];
+    return s;
+  }
+  function b32dec(s){
+    var bits = 0, val = 0, out = [];
+    for (var i = 0; i < s.length; i++){
+      var n = A32.indexOf(s[i]); if (n < 0) throw new Error('char');
+      val = ((val << 5) | n) & 0xffff; bits += 5;
+      if (bits >= 8){ out.push((val >>> (bits - 8)) & 255); bits -= 8; }
+    }
+    return new Uint8Array(out);
+  }
+  function gerarCodigo(dados){
+    return b32enc(xor(new TextEncoder().encode(JSON.stringify(dados))));
+  }
+  function lerCodigo(texto){
+    var achados = (texto || '').match(/[A-Z2-7]{24,}/g);
+    if (!achados) return null;
+    achados.sort(function(a, b){ return b.length - a.length; });
+    for (var i = 0; i < achados.length; i++){
+      try {
+        var d = JSON.parse(new TextDecoder('utf-8', {fatal: true}).decode(xor(b32dec(achados[i]))));
+        if (Array.isArray(d) && typeof d[0] === 'string' && typeof d[1] === 'string') return d;
+      } catch (e) {}
+    }
+    return null;
+  }
+
+  // ---------- revelar ----------
+  $('btnRevelar').addEventListener('click', function(){
+    var d = lerCodigo($('codigo').value);
+    var erro = $('erroRevelar'), res = $('resultado');
+    if (!d){
+      res.classList.remove('aberto');
+      erro.textContent = 'Não achei um código válido. Copie a mensagem inteira que você recebeu e cole de novo.';
+      erro.hidden = false; return;
+    }
+    erro.hidden = true;
+    $('resQuem').textContent = d[0] + ', você tirou';
+    $('resNome').textContent = d[1];
+    var sug = $('resSug'); sug.textContent = '';
+    if (d[2]){ var b = document.createElement('b'); b.textContent = 'Sugestão de presente: '; sug.appendChild(b); sug.appendChild(document.createTextNode(d[2])); }
+    else sug.textContent = d[1] + ' não deixou sugestão de presente.';
+    var val = $('resValor'); val.textContent = '';
+    if (d[3]){ var b2 = document.createElement('b'); b2.textContent = 'Valor sugerido: '; val.appendChild(b2); val.appendChild(document.createTextNode(d[3])); }
+    res.classList.remove('aberto'); void res.offsetWidth; res.classList.add('aberto');
+  });
+
+  // ---------- organizar ----------
+  function salvar(){
+    try { localStorage.setItem(CHAVE, JSON.stringify(state)); } catch (e) {}
+  }
+  function sorteado(){ return Object.keys(state.codigos).length > 0; }
+  function invalidar(){ state.codigos = {}; state.copiados = {}; confirmando = false; }
+
+  function mensagem(p){
+    var m = 'Amigo secreto da família Oliveira\n\n' + p.nome + ', saiu o sorteio. ';
+    m += state.link ? 'Abra a página:\n' + state.link + '\n\ne cole' : 'Abra a página do sorteio e cole';
+    m += ' esta mensagem inteira em "Descubra quem você tirou".\n\nSeu código secreto:\n' + state.codigos[p.id];
+    return m;
+  }
+
+  function copiar(p, botao){
+    var texto = mensagem(p);
+    function ok(){ state.copiados[p.id] = true; salvar(); desenhar(); }
+    function manual(){
+      $('manualAviso').textContent = 'Não consegui copiar sozinho. Segure o dedo no texto abaixo, copie tudo e envie para ' + p.nome + '.';
+      $('manualTexto').value = texto;
+      $('manual').classList.add('aberto');
+      $('manualTexto').focus(); $('manualTexto').select();
+      ok();
+    }
+    try {
+      navigator.clipboard.writeText(texto).then(function(){ $('manual').classList.remove('aberto'); ok(); }, manual);
+    } catch (e) { manual(); }
+  }
+
+  function desenhar(){
+    var ul = $('lista'); ul.textContent = '';
+    var feito = sorteado();
+    state.pessoas.forEach(function(p){
+      var li = document.createElement('li');
+      var quem = document.createElement('div'); quem.className = 'quem';
+      var n = document.createElement('div'); n.className = 'nome'; n.textContent = p.nome;
+      var s = document.createElement('div'); s.className = 'sug'; s.textContent = p.sug || 'Sem sugestão';
+      quem.appendChild(n); quem.appendChild(s); li.appendChild(quem);
+      var b = document.createElement('button'); b.type = 'button';
+      if (feito){
+        var ja = !!state.copiados[p.id];
+        b.textContent = ja ? 'Copiada ✓' : 'Copiar mensagem';
+        if (ja) b.className = 'feito';
+        b.setAttribute('aria-label', 'Copiar mensagem de ' + p.nome);
+        b.addEventListener('click', function(){ copiar(p, b); });
+      } else {
+        b.textContent = 'Tirar'; b.className = 'tirar';
+        b.setAttribute('aria-label', 'Tirar ' + p.nome + ' da lista');
+        b.addEventListener('click', function(){
+          state.pessoas = state.pessoas.filter(function(x){ return x.id !== p.id; });
+          salvar(); desenhar();
+        });
+      }
+      li.appendChild(b); ul.appendChild(li);
+    });
+    var total = state.pessoas.length;
+    $('vazio').hidden = total > 0;
+    var bs = $('btnSortear'), bc = $('btnCancelar'), st = $('status');
+    bs.disabled = total < 3;
+    bc.hidden = !confirmando;
+    if (confirmando){
+      bs.textContent = 'Confirmar novo sorteio';
+      st.textContent = 'Um novo sorteio muda tudo: os códigos já enviados deixam de valer e você precisa enviar todas as mensagens de novo.';
+    } else if (feito){
+      bs.textContent = 'Sortear de novo';
+      var c = state.pessoas.filter(function(p){ return state.copiados[p.id]; }).length;
+      st.textContent = 'Sorteio feito. ' + c + ' de ' + total + ' mensagens copiadas.';
+    } else {
+      bs.textContent = 'Sortear';
+      st.textContent = total < 3 ? 'Adicione pelo menos 3 pessoas para sortear.' : total + ' pessoas na lista. Confira os nomes e sorteie.';
+    }
+  }
+
+  function sortear(){
+    // Sattolo: um único ciclo, ninguém tira a si mesmo
+    var ordem = state.pessoas.slice();
+    var rnd = new Uint32Array(ordem.length);
+    crypto.getRandomValues(rnd);
+    for (var i = ordem.length - 1; i > 0; i--){
+      var j = rnd[i] % i; var t = ordem[i]; ordem[i] = ordem[j]; ordem[j] = t;
+    }
+    state.codigos = {}; state.copiados = {};
+    for (var k = 0; k < ordem.length; k++){
+      var de = ordem[k], para = ordem[(k + 1) % ordem.length];
+      state.codigos[de.id] = gerarCodigo([de.nome, para.nome, para.sug || '', state.valor || '']);
+    }
+  }
+
+  $('formAdd').addEventListener('submit', function(ev){
+    ev.preventDefault();
+    var nome = $('novoNome').value.trim().replace(/\s+/g, ' ');
+    var sug = $('novaSug').value.trim().replace(/\s+/g, ' ');
+    var erro = $('erroAdd');
+    if (!nome){ erro.textContent = 'Escreva o nome da pessoa.'; erro.hidden = false; $('novoNome').focus(); return; }
+    var repetido = state.pessoas.some(function(p){ return p.nome.toLowerCase() === nome.toLowerCase(); });
+    if (repetido){ erro.textContent = 'Já tem alguém com esse nome. Use um apelido ou sobrenome.'; erro.hidden = false; $('novoNome').focus(); return; }
+    erro.hidden = true;
+    if (sorteado()) invalidar();
+    state.pessoas.push({ id: Date.now().toString(36) + Math.random().toString(36).slice(2, 6), nome: nome, sug: sug });
+    $('novoNome').value = ''; $('novaSug').value = '';
+    salvar(); desenhar(); $('novoNome').focus();
+  });
+
+  $('valor').addEventListener('input', function(){
+    state.valor = this.value.trim();
+    if (sorteado()) { invalidar(); desenhar(); }
+    salvar();
+  });
+  $('link').addEventListener('input', function(){ state.link = this.value.trim(); salvar(); });
+
+  $('btnSortear').addEventListener('click', function(){
+    if (state.pessoas.length < 3) return;
+    if (sorteado() && !confirmando){ confirmando = true; desenhar(); return; }
+    confirmando = false;
+    sortear(); salvar(); desenhar();
+    $('manual').classList.remove('aberto');
+  });
+  $('btnCancelar').addEventListener('click', function(){ confirmando = false; desenhar(); });
+
+  // ---------- início ----------
+  function limpo(s){
+    if (!s || !Array.isArray(s.pessoas)) return null;
+    return {
+      pessoas: s.pessoas.filter(function(p){ return p && typeof p.id === 'string' && typeof p.nome === 'string'; })
+        .map(function(p){ return { id: p.id, nome: p.nome, sug: typeof p.sug === 'string' ? p.sug : '' }; }),
+      valor: typeof s.valor === 'string' ? s.valor : '',
+      link: typeof s.link === 'string' ? s.link : '',
+      codigos: s.codigos && typeof s.codigos === 'object' ? s.codigos : {},
+      copiados: s.copiados && typeof s.copiados === 'object' ? s.copiados : {}
+    };
+  }
+  function start(dados){
+    var inicial = limpo(dados && dados.state);
+    if (!inicial){ try { inicial = limpo(JSON.parse(localStorage.getItem(CHAVE))); } catch (e) {} }
+    if (inicial) state = inicial;
+    $('valor').value = state.valor; $('link').value = state.link;
+    desenhar();
+  }
+  var hot = window.claude && window.claude.hot;
+  if (hot && hot.snapshot) hot.snapshot(function(){ return { state: state }; });
+  if (hot && hot.ready) hot.ready(start); else start((hot && hot.data) || {});
+})();
+</script>
+</body>
+</html>
